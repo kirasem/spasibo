@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Проверка благодарностей</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="moderate.css">
+</head>
+<body>
+<main>
+	<h1>Проверка благодарностей</h1>
+	<p id="state" role="status">Загружаем…</p>
+	<div id="undo" hidden><span id="undo-text"></span><button class="link" id="undo-btn">Вернуть</button></div>
+	<ul id="pending"></ul>
+	<h2 id="shown-title" hidden>Сейчас на экране</h2>
+	<ul id="approved"></ul>
+</main>
+<script src="config.js"></script>
+<script src="moderate.js"></script>
+</body>
+</html>

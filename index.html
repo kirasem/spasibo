@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c1916">
+<meta name="robots" content="noindex">
+<title>Поблагодарить Бога</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="form.css">
+</head>
+<body>
+<header>
+	<p id="church"></p>
+	<h1>За что вы благодарите Бога сегодня?</h1>
+</header>
+<main>
+	<form id="form" novalidate>
+		<div class="selfie">
+			<div class="face" id="face">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+				<img id="preview" alt="Ваше фото" hidden>
+			</div>
+			<div class="selfie-actions">
+				<label class="btn quiet" id="shoot-label" for="camera">Сделать селфи</label>
+				<input class="file" type="file" id="camera" accept="image/*" capture="user">
+				<label class="link" for="gallery">Выбрать из галереи</label>
+				<input class="file" type="file" id="gallery" accept="image/*">
+				<button type="button" class="link" id="drop" hidden>Убрать фото</button>
+			</div>
+		</div>
+
+		<label class="lbl" for="text">Ваша благодарность</label>
+		<textarea id="text" rows="5" maxlength="220" placeholder="Благодарю Бога за…" aria-describedby="left"></textarea>
+		<p class="hint" id="left"></p>
+
+		<label class="lbl" for="name">Имя, если хотите</label>
+		<input id="name" maxlength="40" autocomplete="given-name">
+
+		<div class="trap" aria-hidden="true"><label>Сайт<input id="website" tabindex="-1" autocomplete="off"></label></div>
+
+		<p class="error" id="error" role="alert" hidden></p>
+		<button class="btn send" id="send">Отправить на экран</button>
+		<p class="note">Сообщение, имя и фото увидят все, кто в фойе. Фото можно не добавлять. Если на снимке ребёнок, отправить его могут только родители.</p>
+	</form>
+
+	<section id="done" tabindex="-1" hidden>
+		<h2>Спасибо!</h2>
+		<p id="done-text"></p>
+		<button class="btn quiet" id="again">Написать ещё</button>
+	</section>
+</main>
+<script src="config.js"></script>
+<script src="form.js"></script>
+</body>
+</html>

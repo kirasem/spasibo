@@ -1,0 +1,16 @@
+@font-face{font-family:Montserrat;src:url(montserrat-cyrillic.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;src:url(montserrat-latin.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+:root{--coal:#1c1916;--candle:#f9b233;--stone:#f5f3ee;--rock:#6b645c;--line:#d9d4ca;--err:#a32a18}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Montserrat,system-ui,sans-serif;color:var(--coal);background:var(--stone);line-height:1.5}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+::selection{background:var(--candle);color:var(--coal)}
+:focus-visible{outline:3px solid var(--candle);outline-offset:3px}
+.btn{min-height:52px;padding:12px 22px;border:0;border-radius:12px;font-weight:700;background:var(--candle);color:var(--coal);transition:background-color .2s}
+.btn:hover{background:#ffc251}
+.btn:disabled{background:var(--line);color:var(--rock);cursor:default}
+.btn.quiet{background:transparent;box-shadow:inset 0 0 0 1.5px var(--coal);font-weight:600}
+.btn.quiet:hover{background:#e9e5dc}

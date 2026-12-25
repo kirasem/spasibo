@@ -1,0 +1,18 @@
+main{max-width:640px;margin:0 auto;padding:24px 16px 96px}
+h1{font-size:26px;line-height:1.2;margin:0;letter-spacing:-.02em}
+h2{font-size:20px;margin:40px 0 8px}
+#state{margin:6px 0 20px;color:var(--rock)}
+ul{list-style:none;margin:0;padding:0}
+li{padding:20px 0;border-top:1px solid var(--line)}
+.msg{display:flex;gap:16px;align-items:flex-start}
+.msg img{flex:none;width:104px;height:104px;border-radius:50%;object-fit:cover;background:#e6e1d6}
+.msg p{margin:0;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
+.msg .who{margin-top:6px;font-size:15px;color:var(--rock)}
+.acts{display:flex;gap:12px;margin-top:16px}
+.acts .btn{flex:1}
+#approved .msg img{width:56px;height:56px}
+#approved .msg p{font-size:16px}
+#approved .msg div{flex:1}
+.link{border:0;background:none;min-height:44px;padding:8px 0;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+#undo{position:fixed;left:16px;right:16px;bottom:16px;max-width:608px;margin:0 auto;padding:8px 18px;border-radius:12px;background:var(--coal);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:2}
+#undo .link{color:var(--candle)}

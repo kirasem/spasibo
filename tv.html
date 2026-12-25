@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Благодарности</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<div id="scene"></div>
+<canvas id="lights" aria-hidden="true"></canvas>
+<main id="stage">
+	<article id="card">
+		<div id="float">
+			<div id="head"><img id="face" alt="" hidden></div>
+			<img id="glass" src="angel.webp" alt="">
+			<div id="robe">
+				<p id="text"></p>
+				<p id="name"></p>
+			</div>
+		</div>
+	</article>
+</main>
+<aside id="invite">
+	<div id="qr"></div>
+	<div>
+		<p id="call">Поблагодарите Бога вместе с нами</p>
+		<p id="how">Наведите камеру телефона на код</p>
+	</div>
+</aside>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>
