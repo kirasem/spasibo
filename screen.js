@@ -1,7 +1,7 @@
 /* Экран работает часами без присмотра и часто в браузере телевизора, поэтому код без новинок языка. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var card = $('card'), face = $('face'), text = $('text'), name = $('name'), robe = $('robe');
+  var card = $('card'), face = $('face'), text = $('text'), name = $('name'), words = $('words');
   var items = [], total = 0, fresh = [], current = null, cursor = -1, loaded = false, timer, switching = false;
   var STORE = 'stb_screen';
 
@@ -9,8 +9,12 @@
     { id: 1, name: 'Марина', text: 'Благодарю Бога за сына: он вернулся домой живым и здоровым.', photo: '' },
     { id: 2, name: 'Андрей', text: 'Спасибо, Господь, за новую работу. Я искал её полгода.', photo: '' },
     { id: 3, name: '', text: 'За то, что я больше не одна.', photo: '' },
-    { id: 4, name: 'Семья Орловых', text: 'Благодарим за дочку, которая родилась в эту среду! За врачей, за молитвы друзей и за каждого, кто был рядом все эти непростые месяцы. Бог верен.', photo: '' },
-    { id: 5, name: 'Павел', text: 'За маму. За её молитвы.', photo: '' }
+    { id: 4, name: 'Семья Орловых', text: 'За дочку, которая родилась в эту среду! За врачей и за молитвы друзей. Бог верен.', photo: '' },
+    { id: 5, name: 'Павел', text: 'За маму. За её молитвы.', photo: '' },
+    { id: 6, name: 'Ольга', text: 'За исцеление брата после операции.', photo: '' },
+    { id: 7, name: 'Илья', text: 'Спасибо за нашу домашнюю группу.', photo: '' },
+    { id: 8, name: 'Наталья', text: 'За мир в нашей семье.', photo: '' },
+    { id: 9, name: 'Сергей', text: 'Благодарю Бога за прощение и новую жизнь.', photo: '' }
   ];
   var EMPTY = { id: 0, name: '', text: 'За что вы благодарите Бога сегодня? Напишите первым.', photo: '' };
 
@@ -21,17 +25,36 @@
   var qr = qrcode(0, 'M');
   qr.addData(STB.form);
   qr.make();
-  $('qr').innerHTML = qr.createSvgTag({ scalable: true, margin: 0 }).replace('fill="black"', 'fill="#1c1916"').replace('fill="white"', 'fill="#fff"');
+  // Рисуем код каплями: соседние точки сливаются, как жидкость. Уголки — скруглённые рамки.
+  $('qr').innerHTML = (function () {
+    var n = qr.getModuleCount(), d = '', eyes = '', x, y;
+    function eye(x, y) { return (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7); }
+    function dark(x, y) { return x >= 0 && y >= 0 && x < n && y < n && !eye(x, y) && qr.isDark(y, x); }
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      if (!dark(x, y)) continue;
+      var u = dark(x, y - 1), v = dark(x, y + 1), l = dark(x - 1, y), g = dark(x + 1, y), q = 0.5;
+      var a = u || l ? 0 : q, b = u || g ? 0 : q, c = v || g ? 0 : q, e = v || l ? 0 : q;
+      d += 'M' + (x + a) + ' ' + y + 'H' + (x + 1 - b) + (b ? 'a.5 .5 0 0 1 .5 .5' : '') + 'V' + (y + 1 - c) + (c ? 'a.5 .5 0 0 1 -.5 .5' : '') +
+        'H' + (x + e) + (e ? 'a.5 .5 0 0 1 -.5 -.5' : '') + 'V' + (y + a) + (a ? 'a.5 .5 0 0 1 .5 -.5' : '') + 'z';
+    }
+    [[0, 0], [n - 7, 0], [0, n - 7]].forEach(function (p) {
+      eyes += '<rect x="' + (p[0] + 0.5) + '" y="' + (p[1] + 0.5) + '" width="6" height="6" rx="1.7" fill="none" stroke="url(#ink)"/>' +
+        '<rect x="' + (p[0] + 2) + '" y="' + (p[1] + 2) + '" width="3" height="3" rx="1" fill="url(#ink)"/>';
+    });
+    return '<svg viewBox="0 0 ' + n + ' ' + n + '"><defs><linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + n + '" y2="' + n + '">' +
+      '<stop offset="0" stop-color="#1b1f8f"/><stop offset=".55" stop-color="#43108f"/><stop offset="1" stop-color="#7a0a72"/></linearGradient></defs>' +
+      '<path fill="url(#ink)" d="' + d + '"/>' + eyes + '</svg>';
+  })();
 
-  /* Последние благодарности летают маленькими ангелами, остальные светят огоньками. */
-  var canvas = $('lights'), ctx = canvas.getContext('2d'), W, H, unit, lights = {}, sprite, angelW, angelX, angelY;
-  var minis = {}, spots = [], glass = null;
-  /* Сцена — готовая картинка. Координаты ниже даны в её точках: где дом, дверь и места маленьких ангелов. */
-  var WIDE = { w: 2112, h: 1080, home: 1290, door: [1261, 755], base: 850, near: 1.15, put: 0.672, drop: 925,
-    spots: [[1085, 150], [1275, 220], [1455, 130], [1635, 235], [1808, 128], [1712, 425]] };
-  var TALL = { w: 1080, h: 1920, home: 540, door: [507, 1285], base: 1385, near: 1.12, put: 0.5, drop: 1400,
-    spots: [[125, 1075], [955, 1040], [120, 1265], [965, 1235]] };
-  var scene = $('scene'), plan, cam = null, camFrom, camTo, camStart = 0, camTime = 2000, sparks = [];
+  /* Последние благодарности летают маленькими овалами, остальные светят огоньками. */
+  var canvas = $('lights'), ctx = canvas.getContext('2d'), W, H, unit, lights = {}, sprite, cardW, cardH, cardX, cardY;
+  var minis = {}, spots = [], oval = $('oval');
+  /* Сцена — готовая картинка. Координаты ниже даны в её точках: где дом, дверь и места маленьких овалов. */
+  var WIDE = { w: 2112, h: 1080, home: 1056, door: [1027, 817], base: 905, near: 1.04, drop: 918, small: 436,
+    spots: [[334, 388], [1774, 384], [446, 497], [1690, 488], [334, 606], [446, 715], [334, 824]] };
+  var TALL = { w: 1080, h: 1920, home: 540, door: [507, 1285], base: 1385, near: 1.04, drop: 1392, small: 482,
+    spots: [[272, 490], [808, 490], [272, 610], [808, 610], [272, 730], [808, 722], [272, 850]] };
+  var scene = $('scene'), plan, cam = null, camFrom, camTo, camStart = 0, camTime = 2000, sparks = [], fontsReady = false;
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function rnd(seed) {
@@ -46,24 +69,28 @@
     var tall = H > W;
     plan = tall ? TALL : WIDE;
     spots = plan.spots;
+    var pic = tall ? 'oval-vert.webp' : 'oval.webp';
+    if (oval.getAttribute('src') !== pic) oval.src = pic;
     scene.className = tall ? 'tall' : 'wide';
     scene.style.width = plan.w + 'px';
     scene.style.height = plan.h + 'px';
-    angelW = tall ? Math.min(W, H * 0.58) : Math.min(H * 0.99, W * 0.56);
-    angelX = tall ? (W - angelW) / 2 : 1.2 * unit;
-    angelY = tall ? H * 0.055 : (H - angelW * 0.7714) * 0.46;
-    document.documentElement.style.setProperty('--a', angelW + 'px');
-    document.documentElement.style.setProperty('--ax', angelX + 'px');
-    document.documentElement.style.setProperty('--ay', angelY + 'px');
+    cardW = tall ? Math.min(W * 0.9, H * 0.52) : Math.min(W * 0.69, H * 1.23);
+    cardH = cardW * (tall ? 400 / 1029 : 400 / 1569);
+    cardX = (W - cardW) / 2;
+    cardY = H * (tall ? 0.03 : 0.012);
+    document.documentElement.style.setProperty('--h', cardH + 'px');
+    document.documentElement.style.setProperty('--a', cardW + 'px');
+    document.documentElement.style.setProperty('--ax', cardX + 'px');
+    document.documentElement.style.setProperty('--ay', cardY + 'px');
     cam = camTo = pose(!current);
     camStart = 0;
     place();
     fit();
   }
-  /* Камера: близко — здание по центру, далеко — здание справа, слева место для ангела с сообщением. */
+  /* Камера чуть приближает здание, когда из дверей вылетает новая благодарность, и отъезжает, пока её читают. */
   function pose(close) {
     var fit = Math.max(H / plan.h, W / plan.w), k = fit * (close ? plan.near : 1);
-    var x = W * (close ? 0.5 : plan.put) - plan.home * k, y = close ? plan.drop * fit - plan.base * k : 0;
+    var x = W * 0.5 - plan.home * k, y = (close ? plan.drop : plan.base) * H / plan.h - plan.base * k;
     return { k: k, x: Math.min(0, Math.max(W - plan.w * k, x)), y: Math.min(0, Math.max(H - plan.h * k, y)) };
   }
   function place() {
@@ -126,67 +153,102 @@
       while (used[spot]) spot++;
       if (spot >= spots.length) return;
       used[spot] = 1;
-      minis[m.id] = { spot: spot, p: rnd(m.id) * 6.28, born: performance.now(), face: null };
-      if (m.photo) loadMini(m.id);
+      addMini(m, spot, 0);
     });
   }
-  // Лицо и стекло складываем в одну маленькую картинку, чтобы телевизору было легко рисовать.
-  function loadMini(id) {
-    getPhoto(id).then(function (src) {
+  function addMini(m, spot, delay) {
+    minis[m.id] = { spot: spot, p: rnd(m.id) * 6.28, born: performance.now() + delay, pic: null };
+    miniSprite(m, null);
+    if (m.photo) loadMini(m);
+  }
+  function loadMini(m) {
+    getPhoto(m.id).then(function (src) {
       var img = new Image();
-      img.onload = function () {
-        if (!$('glass').naturalWidth) setTimeout(img.onload, 500);
-        else if (minis[id]) minis[id].face = miniSprite(img);
-      };
+      img.onload = function () { miniSprite(m, img); };
       img.src = src;
     }).catch(function () {});
   }
-  function miniSprite(img) {
-    var c = document.createElement('canvas'), x;
-    c.width = 350;
-    c.height = 270;
-    x = c.getContext('2d');
-    x.save();
-    x.beginPath();
-    x.arc(175, 67, 34.5, 0, 6.3);
-    x.clip();
-    if (img) {
-      x.drawImage(img, 140, 32, 70, 70);
-    } else {
-      var g = x.createRadialGradient(163, 52, 0, 175, 67, 38);
-      g.addColorStop(0, '#fff');
-      g.addColorStop(0.3, '#f4e3ff');
-      g.addColorStop(1, '#8a5ad0');
-      x.fillStyle = g;
-      x.fillRect(140, 32, 70, 70);
+  // Овал, лицо и имя складываем в одну картинку, чтобы телевизору было легко рисовать.
+  function miniSprite(m, img) {
+    var mini = minis[m.id];
+    if (!mini) return;
+    if (!oval.naturalWidth || !fontsReady) {
+      setTimeout(function () { miniSprite(m, img); }, 300);
+      return;
     }
-    x.restore();
-    x.drawImage($('glass'), 0, 0, 350, 270);
-    return c;
+    if (!img && mini.pic) return;
+    var c = document.createElement('canvas'), x = c.getContext('2d'), left = m.photo ? 172 : 60, room = 656 - left;
+    c.width = 700;
+    c.height = 178;
+    x.drawImage(oval, 0, 0, 700, 178);
+    if (m.photo) {
+      x.save();
+      x.beginPath();
+      x.arc(90, 89, 60, 0, 6.3);
+      x.fillStyle = 'rgba(255,255,255,.35)';
+      x.fill();
+      x.clip();
+      if (img) x.drawImage(img, 30, 29, 120, 120);
+      x.restore();
+      x.beginPath();
+      x.arc(90, 89, 60, 0, 6.3);
+      x.lineWidth = 5;
+      x.strokeStyle = 'rgba(255,255,255,.9)';
+      x.stroke();
+    }
+    x.fillStyle = '#fff';
+    x.shadowColor = 'rgba(60,0,110,.5)';
+    x.shadowBlur = 4;
+    var said = m.text.replace(/\s+/g, ' ').trim(), high = m.name ? 92 : 124, px = 42, lines;
+    // Подбираем самый крупный шрифт, при котором благодарность видна целиком.
+    do {
+      px -= 1;
+      x.font = '700 ' + px + 'px Montserrat, sans-serif';
+      lines = wrap(x, said, room);
+    } while (px > 23 && (lines.length * px * 1.16 > high || lines.some(function (t) { return x.measureText(t).width > room; })));
+    lines = lines.slice(0, Math.max(1, Math.floor(high / (px * 1.16))));
+    var y = 89 - (lines.length * px * 1.16 + (m.name ? 34 : 0)) / 2 + px * 0.9;
+    lines.forEach(function (t) {
+      x.fillText(t, left, y, room);
+      y += px * 1.16;
+    });
+    if (m.name) {
+      x.font = '700 26px Montserrat, sans-serif';
+      x.fillStyle = '#ffe2a6';
+      x.fillText(m.name, left, y + 4, room);
+    }
+    mini.pic = c;
+  }
+  function wrap(x, t, room) {
+    var out = [], row = '';
+    t.split(' ').forEach(function (w) {
+      if (row && x.measureText(row + ' ' + w).width > room) {
+        out.push(row);
+        row = w;
+      } else row += (row ? ' ' : '') + w;
+    });
+    return out.concat(row);
   }
   function miniPlace(spot, c) {
     var at = on(spots[spot % spots.length], c);
-    at.w = (H > W ? 190 : 205) * c.k;
+    at.w = plan.small * c.k;
     return at;
   }
   function drawMinis(now) {
-    if (!glass) {
-      if (!$('glass').naturalWidth) return;
-      glass = miniSprite(null);
-    }
     for (var id in minis) {
+      if (!minis[id].pic) continue;
       var m = minis[id], at = miniPlace(m.spot, cam), t = Math.max(0, Math.min(1, (now - m.born) / 700));
       var x = at.x, y = at.y, tilt = 0;
       if (!still) {
-        x += Math.sin(now / 5200 + m.p) * unit * 0.9;
-        y += Math.sin(now / 3100 + m.p * 2) * unit * 0.7;
-        tilt = Math.sin(now / 4300 + m.p) * 0.06;
+        x += Math.sin(now / 5200 + m.p) * unit * 0.6;
+        y += Math.sin(now / 3100 + m.p * 2) * unit * 0.35;
+        tilt = Math.sin(now / 4300 + m.p) * 0.015;
       }
       ctx.globalAlpha = t;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(tilt);
-      ctx.drawImage(m.face || glass, -at.w / 2, -at.w * 0.386, at.w, at.w * 0.7714);
+      ctx.drawImage(m.pic, -at.w / 2, -at.w * 0.127, at.w, at.w * 0.254);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -196,7 +258,7 @@
     var want = {}, i;
     syncMinis();
     items.forEach(function (m) { if (!minis[m.id] && !isCurrent(m) && fresh.indexOf(m) < 0) want[m.id] = 1; });
-    // Старые сообщения, которых уже нет в списке, тоже светят, но не больше 220 огоньков.
+    // Старые сообщения, которых уже нет в списке, тоже светят, но не больше 140 огоньков.
     for (i = 0; i < Math.min(140, total - items.length); i++) want[-1 - i] = 1;
     for (i in lights) if (!want[i]) delete lights[i];
     for (i in want) if (!lights[i]) light(+i);
@@ -225,7 +287,7 @@
     drawMinis(now);
   }
 
-  // Блёстки, которые летят за ангелом от двери.
+  // Блёстки, которые летят за овалом от двери.
   function burst() {
     var d = on(plan.door, cam), i, now = performance.now();
     for (i = 0; i < 26; i++) {
@@ -248,9 +310,9 @@
   function fit() {
     // Короткая благодарность звучит крупно, длинная помещается целиком.
     if (!current) return;
-    var s = angelW * 0.046, min = angelW * 0.016;
+    var s = cardH * (H > W ? 0.17 : 0.2), min = cardH * 0.06, room = words.clientHeight;
     text.style.fontSize = s + 'px';
-    while (s > min && (text.offsetHeight + (name.hidden ? 0 : name.offsetHeight * 1.4) > robe.clientHeight || text.scrollWidth > text.clientWidth + 1)) {
+    while (s > min && (text.offsetHeight + (name.hidden ? 0 : name.offsetHeight * 1.4) > room || text.scrollWidth > text.clientWidth + 1)) {
       s *= 0.95;
       text.style.fontSize = s + 'px';
     }
@@ -271,6 +333,7 @@
     text.textContent = m.text;
     name.textContent = m.name;
     name.hidden = !m.name;
+    card.setAttribute('data-photo', m.photo ? 'yes' : 'no');
     var ready = false;
     function go() {
       if (ready) return;
@@ -279,7 +342,7 @@
       done();
     }
     face.onload = go;
-    face.onerror = function () { face.hidden = true; go(); };
+    face.onerror = function () { face.hidden = true; card.setAttribute('data-photo', 'no'); go(); };
     if (m.photo) {
       face.hidden = false;
       getPhoto(m.id).then(function (src) { face.src = src; }).catch(face.onerror);
@@ -292,7 +355,7 @@
       go();
     }
   }
-  // Большой ангел уменьшается и улетает туда, где дальше будет летать маленьким.
+  // Большой овал уменьшается и улетает туда, где дальше будет летать маленьким.
   function flyAway(old) {
     var spot = 0, used = {}, id, oldest = null;
     for (id in minis) {
@@ -304,14 +367,13 @@
       spot = minis[oldest].spot;
       delete minis[oldest];
     }
-    var at = miniPlace(spot, pose(true)), k = at.w / angelW;
-    card.style.transform = 'translate(' + (at.x - angelX - angelW / 2) + 'px,' + (at.y - angelY - angelW * 0.3857) + 'px) scale(' + k + ')';
-    minis[old.id] = { spot: spot, p: rnd(old.id) * 6.28, born: performance.now() + 1100, face: null };
-    if (old.photo) loadMini(old.id);
+    var at = miniPlace(spot, pose(true)), k = at.w / cardW;
+    card.style.transform = 'translate(' + (at.x - cardX - cardW / 2) + 'px,' + (at.y - cardY - cardH / 2) + 'px) scale(' + k + ')';
+    addMini(old, spot, 1100);
   }
-  // Новый ангел вылетает из дверей: сначала крошечный, потом поднимается и подлетает к зрителю.
+  // Новый овал вылетает из дверей: сначала крошечный, потом поднимается и подлетает к зрителю.
   function flyOut() {
-    var d = on(plan.door, cam), cx = angelX + angelW / 2, cy = angelY + angelW * 0.3857;
+    var d = on(plan.door, cam), cx = cardX + cardW / 2, cy = cardY + cardH / 2;
     var st = document.documentElement.style, dx = d.x - cx, dy = d.y - cy;
     st.setProperty('--dx', dx + 'px');
     st.setProperty('--dy', dy + 'px');
@@ -431,6 +493,12 @@
   size();
   keepAwake();
   requestAnimationFrame(draw);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  function fontsDone() {
+    fontsReady = true;
+    fit();
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('700 20px Montserrat', 'Бог'), document.fonts.load('800 20px Montserrat', 'Бог')]).then(fontsDone, fontsDone);
+  } else fontsDone();
   poll();
 })();

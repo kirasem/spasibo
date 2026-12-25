@@ -6,8 +6,8 @@ html,body{height:100%;overflow:hidden;background:#8a6cf8;color:#fff;cursor:none}
 #scene.wide{background-image:url(scena.jpg)}
 #scene.tall{background-image:url(scena-vert.jpg)}
 p{margin:0}
-/* Ангел: картинка 1400×1080, голова и одеяние размечены в долях от неё. --a — ширина ангела, её ставит screen.js. */
-#card{position:fixed;left:var(--ax);top:var(--ay);width:var(--a);height:calc(var(--a)*.7714);transform-origin:50% 50%;transition:opacity 1.1s ease-out,transform 1.9s cubic-bezier(.16,1,.3,1);will-change:transform,opacity}
+/* Овал: картинка с прозрачным фоном. --a и --h — её ширина и высота, их ставит screen.js. */
+#card{position:fixed;left:var(--ax);top:var(--ay);width:var(--a);height:var(--h);transform-origin:50% 50%;will-change:transform,opacity;}
 #card.off{opacity:0;transition:none}
 #card.gone{opacity:0;transition:opacity .5s ease-in 1s,transform 1.5s cubic-bezier(.65,0,.35,1)}
 #card.fly{animation:fly 2.8s both}
@@ -18,20 +18,31 @@ p{margin:0}
 	100%{opacity:1;transform:none}
 }
 #float{position:absolute;top:0;left:0;width:100%;height:100%;animation:hover 7s ease-in-out infinite alternate}
-@keyframes hover{from{transform:translateY(-.7%)}to{transform:translateY(.9%)}}
-#glass{position:absolute;top:0;left:0;width:100%;height:100%}
-#head{position:absolute;left:40.1%;width:19.8%;top:12%;height:25.7%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 34% 28%,#fff 0,#f4e3ff 22%,#c79bf0 58%,#7d4bc4 100%)}
+@keyframes hover{from{transform:translateY(-1.6%)}to{transform:translateY(1.8%)}}
+#oval{position:absolute;top:0;left:0;width:100%;height:100%}
+#head{position:absolute;left:3.9%;width:17.85%;top:15%;height:70%;box-sizing:border-box;border-radius:50%;overflow:hidden;border:calc(var(--h)*.017) solid rgba(255,255,255,.92);box-shadow:0 calc(var(--h)*.02) calc(var(--h)*.07) rgba(60,0,110,.45)}
 #face{display:block;width:100%;height:100%;object-fit:cover}
-#robe{position:absolute;left:29.5%;right:29.5%;top:47%;bottom:7.5%;display:flex;flex-direction:column;justify-content:center;text-align:center}
-#text{font-weight:700;line-height:1.24;letter-spacing:-.01em;white-space:pre-line;overflow-wrap:break-word;text-wrap:balance;text-shadow:0 1px 3px rgba(38,10,84,.75),0 2px 18px rgba(38,10,84,.7)}
-#name{margin-top:calc(var(--a)*.011);font-size:calc(var(--a)*.0215);font-weight:700;color:#ffd58a;text-shadow:0 1px 3px rgba(38,10,84,.85)}
-#invite{position:fixed;right:calc(2*var(--u));bottom:calc(2*var(--u));width:calc(16*var(--u));background:#fff;color:var(--coal);border-radius:calc(1.8*var(--u));padding:calc(1.3*var(--u));box-shadow:0 calc(.6*var(--u)) calc(2.4*var(--u)) rgba(70,20,150,.35)}
+#words{position:absolute;left:24.5%;right:7%;top:12%;bottom:13%;display:flex;flex-direction:column;justify-content:center}
+#text{font-weight:700;line-height:1.2;letter-spacing:-.01em;white-space:pre-line;overflow-wrap:break-word;text-wrap:balance;text-shadow:0 1px 3px rgba(60,0,110,.5)}
+#name{margin-top:calc(var(--h)*.03);font-size:calc(var(--h)*.082);font-weight:700;color:#ffe2a6;text-shadow:0 1px 3px rgba(60,0,110,.5)}
+#card[data-photo=no] #head{display:none}
+#card[data-photo=no] #words{left:8%;right:8%;text-align:center}
+#invite{position:fixed;right:calc(2*var(--u));bottom:calc(2*var(--u));width:calc(16.4*var(--u));box-sizing:border-box;color:#fff;border-radius:calc(2.6*var(--u));padding:calc(1.1*var(--u));
+	background:linear-gradient(150deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.12) 30%,rgba(255,255,255,.06) 60%,rgba(255,200,250,.36) 100%),rgba(124,52,214,.42);
+	box-shadow:inset 0 0 0 calc(.09*var(--u)) rgba(255,255,255,.6),inset 0 calc(.25*var(--u)) calc(.4*var(--u)) rgba(255,255,255,.85),inset 0 calc(-.35*var(--u)) calc(.8*var(--u)) rgba(255,160,245,.65),inset calc(.4*var(--u)) 0 calc(.9*var(--u)) rgba(150,205,255,.5),0 calc(1*var(--u)) calc(2.6*var(--u)) rgba(60,10,140,.4)}
+@supports (backdrop-filter:blur(1px)){#invite{backdrop-filter:blur(calc(.7*var(--u))) saturate(1.5)}}
+/* Под кодом светлое молочное стекло: иначе камера телефона его не прочтёт */
+#qr{padding:calc(1.15*var(--u));border-radius:calc(1.8*var(--u));background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(240,232,255,.88) 55%,rgba(255,232,250,.93));box-shadow:inset 0 calc(.18*var(--u)) calc(.25*var(--u)) #fff,inset 0 calc(-.25*var(--u)) calc(.7*var(--u)) rgba(180,110,255,.45),0 calc(.3*var(--u)) calc(.9*var(--u)) rgba(70,20,160,.3)}
 #qr svg{display:block;width:100%;height:auto}
+#call,#how{padding:0 calc(.5*var(--u));text-shadow:0 1px 3px rgba(50,10,110,.6)}
 #call{font-weight:800;font-size:calc(1.35*var(--u));line-height:1.2;margin-top:calc(.9*var(--u));text-wrap:balance}
-#how{font-size:calc(1.05*var(--u));font-weight:500;margin-top:calc(.5*var(--u));line-height:1.35}
+#how{font-size:calc(1.05*var(--u));font-weight:600;padding-bottom:calc(.3*var(--u));margin-top:calc(.5*var(--u));line-height:1.35}
 @media (orientation:portrait){
+	#head{left:5.9%;width:27.2%}
+	#words{left:36.5%;right:8%}
+	#name{font-size:calc(var(--h)*.075)}
 	#invite{left:calc(5*var(--u));right:calc(5*var(--u));width:auto;display:flex;align-items:center}
-	#qr{flex:none;width:calc(15*var(--u));margin-right:calc(2.4*var(--u))}
+	#qr{flex:none;width:calc(16*var(--u));box-sizing:border-box;margin-right:calc(1.6*var(--u))}
 	#call{margin-top:0;font-size:calc(2.3*var(--u))}
 	#how{font-size:calc(1.6*var(--u))}
 }

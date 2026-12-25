@@ -1,6 +1,6 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var MAX = 220, SIDE = 480, PHOTO_LIMIT = 44000; // в ячейку таблицы помещается 50 000 знаков
+  var MAX = 90, SIDE = 480, PHOTO_LIMIT = 44000; // в ячейку таблицы помещается 50 000 знаков
   var photo = '', sending = false;
   $('church').textContent = STB.church;
 
