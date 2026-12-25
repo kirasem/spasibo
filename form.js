@@ -2,7 +2,6 @@
   var $ = function (id) { return document.getElementById(id); };
   var MAX = 90, SIDE = 480, PHOTO_LIMIT = 44000; // в ячейку таблицы помещается 50 000 знаков
   var photo = '', sending = false;
-  $('church').textContent = STB.church;
 
   function device() {
     try {
@@ -14,6 +13,18 @@
 
   function left() {
     $('left').textContent = 'Осталось знаков: ' + (MAX - $('text').value.length);
+  }
+  // Овал сверху сразу показывает, как благодарность будет выглядеть на экране.
+  function draw() {
+    var t = $('text').value.trim(), size = 23, said = $('said'), words = $('words');
+    said.textContent = t || 'Благодарю Бога за…';
+    said.className = t ? '' : 'empty';
+    $('who').textContent = $('name').value.trim();
+    $('who').hidden = !$('name').value.trim();
+    do {
+      said.style.fontSize = size + 'px';
+      size -= 0.5;
+    } while (size > 9 && (words.scrollHeight > words.clientHeight + 1 || said.scrollWidth > said.clientWidth + 1));
   }
   function error(text) {
     $('error').textContent = text || '';
@@ -61,7 +72,10 @@
   $('camera').onchange = picked;
   $('gallery').onchange = picked;
   $('drop').onclick = function () { setPhoto(''); };
-  $('text').oninput = function () { left(); error(''); };
+  $('text').oninput = function () { left(); draw(); error(''); };
+  $('name').oninput = draw;
+  window.addEventListener('resize', draw);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
 
   $('form').onsubmit = function (e) {
     e.preventDefault();
@@ -94,9 +108,7 @@
         $('done').hidden = false;
         $('done').focus();
         window.scrollTo(0, 0);
-        $('text').value = '';
-        setPhoto('');
-        left();
+        document.body.className = 'sent';
       })
       .catch(function (e) {
         error(e && e.shown ? e.shown : 'Нет связи. Текст сохранился, попробуйте отправить ещё раз.');
@@ -108,9 +120,15 @@
       });
   };
   $('again').onclick = function () {
+    document.body.className = '';
+    $('text').value = '';
+    setPhoto('');
+    left();
+    draw();
     $('done').hidden = true;
     $('form').hidden = false;
     $('text').focus();
   };
   left();
+  draw();
 })();

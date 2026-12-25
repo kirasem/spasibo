@@ -3,28 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c1916">
+<meta name="theme-color" content="#4f6bf3">
 <meta name="robots" content="noindex">
 <title>Поблагодарить Бога</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="form.css">
+<link rel="stylesheet" href="base.css?v=3">
+<link rel="stylesheet" href="form.css?v=3">
 </head>
 <body>
 <header>
-	<p id="church"></p>
 	<h1>За что вы благодарите Бога сегодня?</h1>
+	<img id="house" src="zdanie.webp" width="900" height="725" alt="Стеклянное здание церкви «Слово жизни»">
 </header>
 <main>
+	<figure id="oval">
+		<img id="oval-bg" src="oval-vert.webp" alt="">
+		<label id="face" for="camera">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+			<img id="preview" alt="Ваше фото" hidden>
+		</label>
+		<div id="words" aria-hidden="true"><p id="said"></p><p id="who"></p></div>
+	</figure>
+	<p id="hint-oval">Так это увидят на экране</p>
 	<form id="form" novalidate>
 		<div class="selfie">
-			<div class="face" id="face">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
-				<img id="preview" alt="Ваше фото" hidden>
-			</div>
 			<div class="selfie-actions">
 				<label class="btn quiet" id="shoot-label" for="camera">Сделать селфи</label>
 				<input class="file" type="file" id="camera" accept="image/*" capture="user">
-				<label class="link" for="gallery">Выбрать из галереи</label>
+				<label class="link" for="gallery">Из галереи</label>
 				<input class="file" type="file" id="gallery" accept="image/*">
 				<button type="button" class="link" id="drop" hidden>Убрать фото</button>
 			</div>
@@ -51,6 +56,6 @@
 	</section>
 </main>
 <script src="config.js"></script>
-<script src="form.js"></script>
+<script src="form.js?v=3"></script>
 </body>
 </html>
