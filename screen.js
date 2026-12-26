@@ -433,7 +433,14 @@
   function accept(r) {
     var known = {};
     items.forEach(function (m) { known[m.id] = 1; });
+    // Очередь продолжается с того же места, даже если сверху добавились новые, а какие-то сняли с показа.
+    var was = items, at = cursor;
     items = r.items;
+    cursor = -1;
+    while (at >= 0 && cursor < 0) {
+      for (var i = 0; i < items.length; i++) if (items[i].id === was[at].id) cursor = i;
+      at--;
+    }
     total = r.total;
     if (loaded) {
       // Список приходит от новых к старым, а показывать новые надо по очереди.

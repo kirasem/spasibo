@@ -3,8 +3,8 @@
 html,body{height:100%;overflow:hidden;background:#8a6cf8;color:#fff;cursor:none}
 #lights{position:fixed;top:0;left:0;width:100%;height:100%}
 #scene{position:fixed;top:0;left:0;transform-origin:0 0;background-size:100% 100%;will-change:transform}
-#scene.wide{background-image:url(scena.jpg)}
-#scene.tall{background-image:url(scena-vert.jpg)}
+#scene.wide{background-image:url(scena.jpg?v=5)}
+#scene.tall{background-image:url(scena-vert.jpg?v=5)}
 p{margin:0}
 /* Овал: картинка с прозрачным фоном. --a и --h — её ширина и высота, их ставит screen.js. */
 #card{position:fixed;left:var(--ax);top:var(--ay);width:var(--a);height:var(--h);transform-origin:50% 50%;will-change:transform,opacity;}

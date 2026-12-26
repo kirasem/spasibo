@@ -1,16 +1,15 @@
 /* Телефонная страница в стиле большого экрана: тот же градиент, стеклянное здание и глянцевые овалы. */
 /* Цвета взяты из самой картинки, поэтому здание стоит на фоне без видимых краёв. */
 html{background:#8a4fee}
-body{color:#fff;min-height:100vh;background:linear-gradient(180deg,rgba(74,20,190,.1) 0,rgba(74,20,190,0) 180px,rgba(74,20,190,.12) 380px,rgba(74,20,190,.45) 760px),linear-gradient(90deg,#2f86ff 0%,#4582ff 12%,#5b7bff 25%,#7875fd 38%,#996bfa 50%,#b56cf6 62%,#d86ff0 75%,#ec77e3 88%,#ff7fd6 100%)}
-@media (min-width:560px){body{background-image:linear-gradient(180deg,rgba(74,20,190,.1) 0,rgba(74,20,190,0) 180px,rgba(74,20,190,.12) 380px,rgba(74,20,190,.45) 760px),linear-gradient(90deg,#2f86ff calc(50% + -280px),#4582ff calc(50% + -213px),#5b7bff calc(50% + -140px),#7875fd calc(50% + -67px),#996bfa calc(50% + 0px),#b56cf6 calc(50% + 67px),#d86ff0 calc(50% + 140px),#ec77e3 calc(50% + 213px),#ff7fd6 calc(50% + 280px))}}
+body{color:#fff;min-height:100vh;background:linear-gradient(90deg,#2f86ff 0%,#4582ff 12%,#5b7bff 25%,#7875fd 38%,#996bfa 50%,#b56cf6 62%,#d86ff0 75%,#ec77e3 88%,#ff7fd6 100%) -41.4vw 0/185.3vw 100% no-repeat}
 ::selection{background:#fff;color:#5a22e0}
 :focus-visible{outline-color:#fff}
 header{max-width:560px;margin:0 auto;padding:26px 20px 0;text-align:center}
 h1{position:relative;z-index:1;margin:0 auto;font-size:30px;line-height:1.14;font-weight:800;letter-spacing:-.02em;max-width:12em;text-wrap:balance;text-shadow:0 1px 2px rgba(60,10,140,.45),0 2px 18px rgba(60,10,140,.55)}
-#house{display:block;width:calc(100% + 40px);max-width:none;height:auto;margin:-14px -20px 0}
+#house{display:block;width:100vw;max-width:none;height:auto;margin:-10px -20px 0;-webkit-mask-image:linear-gradient(transparent 0,#000 8%,#000 90%,transparent);mask-image:linear-gradient(transparent 0,#000 8%,#000 90%,transparent)}
 main{max-width:560px;margin:0 auto;padding:0 16px 40px}
 /* Овал с благодарностью */
-#oval{position:relative;margin:-34px 0 0;aspect-ratio:1029/400;filter:drop-shadow(0 12px 20px rgba(50,8,120,.42))}
+#oval{position:relative;margin:-12px 0 0;aspect-ratio:1029/400;filter:drop-shadow(0 12px 20px rgba(50,8,120,.42))}
 #oval-bg{position:absolute;width:100%;height:100%}
 #face{position:absolute;left:5.9%;width:27.2%;top:15%;height:70%;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid rgba(255,255,255,.92);background:rgba(255,255,255,.24);cursor:pointer}
 #face svg{width:44%}
@@ -55,4 +54,21 @@ textarea:focus,#name:focus{outline:3px solid #ff8bf0;outline-offset:1px}
 @keyframes up{0%{transform:none}25%{transform:translateY(10px) scale(.97)}60%{transform:translateY(-46px) scale(1.04)}100%{transform:none}}
 @media (min-width:700px){h1{font-size:40px}}
 @media (max-width:359px){h1{font-size:26px}.btn{padding:12px 16px}.send{font-size:17px}}
-@media (min-width:560px){#house{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}}
+/* Планшет и компьютер: та же сцена, что на большом экране, с целой платформой.
+   Фон страницы и картинка одной ширины (--w), поэтому цвета совпадают и стыка не видно. */
+@media (min-width:560px){
+	body{--w:130vw;--x:50%;position:relative;background:linear-gradient(90deg,#2f86ff 0%,#4582ff 12%,#5b7bff 25%,#7875fd 38%,#996bfa 50%,#b56cf6 62%,#d86ff0 75%,#ec77e3 88%,#ff7fd6 100%) var(--x) 0/var(--w) 100% no-repeat}
+	body::before{content:"";position:absolute;z-index:-1;top:0;left:0;width:100%;height:calc(var(--w)*.5114);background:url(scena.jpg?v=5) var(--x) 100%/var(--w) auto no-repeat;-webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
+	html{background:none}
+	body{z-index:0}
+	header{max-width:none;height:calc(var(--w)*.5114 - 4px);box-sizing:border-box}
+	#house{display:none}
+	#oval{margin-top:0}
+}
+@media (min-width:1000px) and (min-aspect-ratio:5/4){
+	body{--w:122vw;--x:100%;background-attachment:fixed}
+	body::before{position:fixed;top:auto;bottom:0;-webkit-mask-image:none;mask-image:none}
+	header{position:fixed;left:0;top:0;width:78vw;height:auto;padding-top:3.5vh}
+	h1{font-size:min(3vw,6vh);max-width:15em}
+	main{max-width:none;width:27vw;margin:0 1.6vw 0 auto;padding:20px 0}
+}
